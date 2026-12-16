@@ -1,0 +1,276 @@
+'use strict';
+
+/* ---------- Núcleo: leitura e busca (testável fora do navegador) ---------- */
+
+function normalizar(s) {
+  return (s || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function tipoDoItem(nome, pasta, url) {
+  const u = (url || '').toLowerCase();
+  if (u.includes('/movie/')) return 'Filme';
+  if (u.includes('/series/')) return 'Série';
+  if (u.includes('/live/')) return 'Canal';
+  const p = normalizar(pasta);
+  if (/\b(filme|filmes|movie|movies|cinema)\b/.test(p)) return 'Filme';
+  if (/\b(serie|series|temporada)\b/.test(p)) return 'Série';
+  if (/\b(canal|canais|tv|ao vivo|live)\b/.test(p)) return 'Canal';
+  return 'Outro';
+}
+
+// Lê o texto de uma lista M3U e devolve [{nome, pasta, url, tipo}]
+function parseM3U(texto) {
+  const itens = [];
+  const linhas = String(texto || '').split(/\r?\n/);
+  let atual = null;
+  for (const linhaBruta of linhas) {
+    const linha = linhaBruta.trim();
+    if (!linha) continue;
+    if (linha.startsWith('#EXTINF')) {
+      const virgula = linha.indexOf(',');
+      const attrs = virgula >= 0 ? linha.slice(0, virgula) : linha;
+      const nome = virgula >= 0 ? linha.slice(virgula + 1).trim() : '';
+      const grupo = /group-title="([^"]*)"/i.exec(attrs);
+      const tvgName = /tvg-name="([^"]*)"/i.exec(attrs);
+      atual = {
+        nome: nome || (tvgName ? tvgName[1].trim() : 'Sem nome'),
+        pasta: grupo && grupo[1].trim() ? grupo[1].trim() : '(sem pasta)',
+        url: '',
+        tipo: 'Outro',
+      };
+    } else if (linha.startsWith('#')) {
+      continue;
+    } else if (atual) {
+      atual.url = linha;
+      atual.tipo = tipoDoItem(atual.nome, atual.pasta, atual.url);
+      itens.push(atual);
+      atual = null;
+    }
+  }
+  return itens;
+}
+
+// listas: [{nome, itens}] -> resultados agrupados por lista + pasta
+function buscar(listas, termo, filtroTipo) {
+  const t = normalizar(termo);
+  if (!t) return [];
+  const palavras = t.split(' ');
+  const grupos = new Map();
+  for (const lista of listas) {
+    for (const item of lista.itens || []) {
+      if (filtroTipo && item.tipo !== filtroTipo) continue;
+      const alvo = normalizar(item.nome + ' ' + item.pasta);
+      if (!palavras.every((p) => alvo.includes(p))) continue;
+      const chave = lista.nome + '||' + item.pasta;
+      if (!grupos.has(chave)) grupos.set(chave, { lista: lista.nome, pasta: item.pasta, itens: [] });
+      grupos.get(chave).itens.push(item);
+    }
+  }
+  return [...grupos.values()].sort(
+    (a, b) => a.lista.localeCompare(b.lista) || a.pasta.localeCompare(b.pasta)
+  );
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { normalizar, tipoDoItem, parseM3U, buscar };
+}
+
+/* ---------- Interface (só no navegador) ---------- */
+
+if (typeof document !== 'undefined') {
+  const $ = (id) => document.getElementById(id);
+  let carregadas = []; // [{nome, itens}]
+
+  function linhaLista(nome = '', url = '') {
+    const div = document.createElement('div');
+    div.className = 'lista-row';
+    div.innerHTML =
+      '<input class="nome" placeholder="Nome da lista (ex.: Lista 1)">' +
+      '<input class="url" type="url" placeholder="Link M3U (http://.../get.php?...&type=m3u_plus)" autocomplete="off">' +
+      '<label class="file-btn"><button type="button" title="Enviar arquivo .m3u">📁</button>' +
+      '<input type="file" accept=".m3u,.m3u8,.txt" hidden></label>' +
+      '<button type="button" class="remover" title="Excluir este espaço">🗑 Excluir</button>';
+    div.querySelector('.nome').value = nome;
+    div.querySelector('.url').value = url;
+    div.querySelector('.remover').onclick = () => { div.remove(); atualizarExcluir(); salvar(); };
+    const file = div.querySelector('input[type=file]');
+    div.querySelector('.file-btn button').onclick = () => file.click();
+    file.onchange = async () => {
+      if (!file.files[0]) return;
+      const texto = await file.files[0].text();
+      const nomeLista = div.querySelector('.nome').value.trim() || file.files[0].name;
+      registrar(nomeLista, texto, 'arquivo');
+    };
+    div.querySelectorAll('input').forEach((i) => i.addEventListener('change', salvar));
+    return div;
+  }
+
+  // Com um espaço só, não mostra Excluir; a partir de dois, todos podem sair.
+  function atualizarExcluir() {
+    const linhas = document.querySelectorAll('.lista-row');
+    linhas.forEach((r) => {
+      r.querySelector('.remover').style.display = linhas.length > 1 ? '' : 'none';
+    });
+  }
+
+  function salvar() {
+    const dados = [...document.querySelectorAll('.lista-row')].map((r) => ({
+      nome: r.querySelector('.nome').value,
+      url: r.querySelector('.url').value,
+    }));
+    try {
+      localStorage.setItem('buscador-m3u-listas', JSON.stringify(dados));
+      localStorage.setItem('buscador-m3u-proxy', $('proxy').value.trim());
+    } catch (e) { /* navegador sem armazenamento: segue sem salvar */ }
+  }
+
+  function restaurar() {
+    let dados = [];
+    try { dados = JSON.parse(localStorage.getItem('buscador-m3u-listas') || '[]'); } catch (e) { /* ignora */ }
+    if (!dados.length) dados = [{ nome: 'Lista 1', url: '' }];
+    dados.forEach((d) => $('listas').appendChild(linhaLista(d.nome, d.url)));
+    atualizarExcluir();
+    try {
+      $('proxy').value = localStorage.getItem('buscador-m3u-proxy') ||
+        'https://eliteplay777-proxy.eliteplay777.workers.dev';
+    } catch (e) { $('proxy').value = 'https://eliteplay777-proxy.eliteplay777.workers.dev'; }
+  }
+
+  function status(html, classe) {
+    const div = document.createElement('div');
+    div.className = 'st ' + (classe || '');
+    div.innerHTML = html;
+    $('status').appendChild(div);
+    return div;
+  }
+
+  function registrar(nome, texto, origem) {
+    const itens = parseM3U(texto);
+    carregadas = carregadas.filter((l) => l.nome !== nome);
+    carregadas.push({ nome, itens });
+    const conta = (t) => itens.filter((i) => i.tipo === t).length;
+    const pastas = new Set(itens.map((i) => i.pasta)).size;
+    status(
+      '✅ <strong>' + escapar(nome) + '</strong> (' + origem + '): ' + itens.length +
+      ' itens · ' + conta('Filme') + ' filmes · ' + conta('Série') + ' séries · ' +
+      conta('Canal') + ' canais · ' + pastas + ' pastas',
+      'ok'
+    );
+    pesquisar();
+  }
+
+  function escapar(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function carregar() {
+    salvar();
+    $('status').innerHTML = '';
+    carregadas = [];
+    const proxy = $('proxy').value.trim().replace(/\/$/, '');
+    const linhas = [...document.querySelectorAll('.lista-row')]
+      .map((r) => ({ nome: r.querySelector('.nome').value.trim(), url: r.querySelector('.url').value.trim() }))
+      .filter((l) => l.url);
+    if (!linhas.length) { status('Cole pelo menos um link de lista ou envie um arquivo 📁.', 'err'); return; }
+
+    for (const [i, lista] of linhas.entries()) {
+      const nome = lista.nome || 'Lista ' + (i + 1);
+      const st = status('⏳ Carregando <strong>' + escapar(nome) + '</strong>…');
+      try {
+        const destino = proxy ? proxy + '/?url=' + encodeURIComponent(lista.url) : lista.url;
+        const resp = await fetch(destino);
+        if (!resp.ok) throw new Error('servidor respondeu ' + resp.status);
+        const texto = await resp.text();
+        if (!texto.includes('#EXTINF')) throw new Error('a resposta não parece uma lista M3U (login/senha ou link errado?)');
+        st.remove();
+        registrar(nome, texto, 'link');
+      } catch (e) {
+        st.className = 'st err';
+        st.innerHTML = '❌ <strong>' + escapar(nome) + '</strong>: não carregou (' + escapar(e.message) + '). ' +
+          'Se o link é <code>http://</code> ou o servidor não libera CORS, o navegador bloqueia em site https — use o proxy próprio ou envie o arquivo 📁.';
+      }
+    }
+    pesquisar();
+  }
+
+  function pesquisar() {
+    const termo = $('busca').value;
+    const tipo = $('filtroTipo').value;
+    const caixa = $('resultados');
+    caixa.innerHTML = '';
+    if (!carregadas.length) { $('resumo').textContent = 'Carregue as listas para começar.'; return; }
+    if (!termo.trim()) {
+      const total = carregadas.reduce((s, l) => s + l.itens.length, 0);
+      $('resumo').textContent = total + ' itens carregados de ' + carregadas.length + ' lista(s). Digite o que procura.';
+      return;
+    }
+    const grupos = buscar(carregadas, termo, tipo);
+    const total = grupos.reduce((s, g) => s + g.itens.length, 0);
+    $('resumo').textContent = total
+      ? total + ' resultado(s) para “' + termo + '” em ' + grupos.length + ' pasta(s):'
+      : 'Nada encontrado para “' + termo + '” nas listas carregadas.';
+    for (const g of grupos.slice(0, 60)) {
+      const sec = document.createElement('div');
+      sec.className = 'grupo';
+      sec.innerHTML = '<h3>📋 ' + escapar(g.lista) + '</h3><p class="pasta">📁 Pasta: <strong>' +
+        escapar(g.pasta) + '</strong> · ' + g.itens.length + ' item(ns)</p>';
+      for (const item of g.itens.slice(0, 50)) {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = '<span>' + escapar(item.nome) + '</span><span class="badge">' + item.tipo + '</span>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Copiar link';
+        btn.onclick = () => { navigator.clipboard.writeText(item.url); btn.textContent = 'Copiado ✓'; };
+        div.appendChild(btn);
+        sec.appendChild(div);
+      }
+      if (g.itens.length > 50) {
+        const p = document.createElement('p');
+        p.className = 'hint';
+        p.textContent = '…e mais ' + (g.itens.length - 50) + ' nesta pasta (refine a busca).';
+        sec.appendChild(p);
+      }
+      caixa.appendChild(sec);
+    }
+  }
+
+  $('exemplo').onclick = () => {
+    $('status').innerHTML = '';
+    carregadas = [];
+    registrar('Lista 1 (exemplo)', [
+      '#EXTM3U',
+      '#EXTINF:-1 group-title="FILMES | AÇÃO",Vingadores: Ultimato (2019)',
+      'http://exemplo.com/movie/usuario/senha/123.mp4',
+      '#EXTINF:-1 group-title="FILMES | AÇÃO",John Wick 4 (2023)',
+      'http://exemplo.com/movie/usuario/senha/124.mp4',
+      '#EXTINF:-1 group-title="CANAIS | ESPORTES",ESPN HD',
+      'http://exemplo.com/live/usuario/senha/9.ts',
+    ].join('\n'), 'exemplo');
+    registrar('Lista 2 (exemplo)', [
+      '#EXTM3U',
+      '#EXTINF:-1 group-title="FILMES 4K",Vingadores - Era de Ultron (2015)',
+      'http://outro-exemplo.com/movie/usuario/senha/55.mkv',
+      '#EXTINF:-1 group-title="SÉRIES | MARVEL",Loki S01E01',
+      'http://outro-exemplo.com/series/usuario/senha/77.mp4',
+    ].join('\n'), 'exemplo');
+    $('busca').value = 'Vingadores';
+    pesquisar();
+  };
+  $('addLista').onclick = () => {
+    const n = document.querySelectorAll('.lista-row').length + 1;
+    $('listas').appendChild(linhaLista('Lista ' + n, ''));
+    atualizarExcluir();
+    salvar();
+  };
+  $('carregar').onclick = carregar;
+  $('busca').addEventListener('input', pesquisar);
+  $('filtroTipo').addEventListener('change', pesquisar);
+  $('proxy').addEventListener('change', salvar);
+  restaurar();
+}

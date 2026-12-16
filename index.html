@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscador M3U — ache em qual lista e pasta está o conteúdo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🔎 Buscador M3U</h1>
+  <p>Adicione suas listas, carregue e pesquise. O resultado mostra <strong>em qual lista</strong> e <strong>em qual pasta</strong> o conteúdo está.</p>
+  <p class="aviso">Suas listas ficam salvas só neste navegador (localStorage). Nada é enviado para servidor nenhum, exceto o pedido da própria lista ao servidor dela.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Suas listas</h2>
+    <div id="listas"></div>
+    <div class="row">
+      <button id="addLista" type="button">+ Adicionar outra lista</button>
+      <button id="carregar" type="button" class="primary">▶ Carregar listas</button>
+      <button id="exemplo" type="button">Ver com listas de exemplo</button>
+    </div>
+    <details>
+      <summary>Opções avançadas (proxy)</summary>
+      <p class="hint">Listas em <code>http://</code> ou sem CORS são bloqueadas pelo navegador em sites <code>https://</code> (como o GitHub Pages). Se você tiver um proxy próprio (ex.: Cloudflare Worker, código no repositório), cole o endereço dele aqui. Formato esperado: o site chama <code>SEU_PROXY/?url=LINK_DA_LISTA</code>.</p>
+      <input id="proxy" type="url" placeholder="https://seu-proxy.exemplo.workers.dev" autocomplete="off">
+    </details>
+    <p class="hint">Alternativa que sempre funciona: baixe o arquivo <code>.m3u</code> da lista e envie pelo botão 📁 de cada linha.</p>
+    <div id="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Pesquisar conteúdo</h2>
+    <div class="row search">
+      <input id="busca" type="search" placeholder="Ex.: Vingadores" autocomplete="off">
+      <select id="filtroTipo">
+        <option value="">Tudo</option>
+        <option value="Filme">Filmes</option>
+        <option value="Série">Séries</option>
+        <option value="Canal">Canais</option>
+      </select>
+    </div>
+    <p id="resumo" class="hint">Carregue as listas para começar.</p>
+    <div id="resultados"></div>
+  </section>
+</main>
+
+<footer>Buscador M3U — feito para testar e comparar listas.</footer>
+<script src="app.js"></script>
+</body>
+</html>
