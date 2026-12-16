@@ -69,8 +69,21 @@ function buscar(listas, termo, filtroTipo) {
       const alvo = normalizar(item.nome + ' ' + item.pasta);
       if (!palavras.every((p) => alvo.includes(p))) continue;
       const chave = lista.nome + '||' + item.pasta;
-      if (!grupos.has(chave)) grupos.set(chave, { lista: lista.nome, pasta: item.pasta, itens: [] });
-      grupos.get(chave).itens.push(item);
+      if (!grupos.has(chave)) grupos.set(chave, { lista: lista.nome, pasta: item.pasta, itens: [], vistos: new Map() });
+      const grupo = grupos.get(chave);
+      // Episódios da mesma série viram um resultado só: basta mostrar que achou.
+      const base = item.nome
+        .replace(/\s*[-–:]?\s*S\d{1,2}\s*E\d{1,3}.*$/i, '')
+        .replace(/\s*[-–:]?\s*(temporada|episódio|episodio|ep\.?|capítulo|capitulo)\s*\d+.*$/i, '')
+        .trim() || item.nome;
+      const chaveItem = normalizar(base) + '||' + item.tipo;
+      if (grupo.vistos.has(chaveItem)) {
+        grupo.vistos.get(chaveItem).episodios += 1;
+      } else {
+        const copia = { ...item, nome: base, episodios: 1 };
+        grupo.vistos.set(chaveItem, copia);
+        grupo.itens.push(copia);
+      }
     }
   }
   return [...grupos.values()].sort(
@@ -253,7 +266,7 @@ if (typeof document !== 'undefined') {
           (item.capa
             ? '<img class="capa" src="' + escapar(item.capa) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;capa capa-vazia&quot;>' + icone + '</span>\'">'
             : '<span class="capa capa-vazia">' + icone + '</span>') +
-          '<span class="item-nome">✅ ' + escapar(item.nome) + '</span><span class="badge">' + item.tipo + '</span>';
+          '<span class="item-nome">✅ ' + escapar(item.nome) + (item.episodios > 1 ? ' <small>(' + item.episodios + ' episódios)</small>' : '') + '</span><span class="badge">' + item.tipo + '</span>';
         sec.appendChild(div);
       }
       if (g.itens.length > 50) {
