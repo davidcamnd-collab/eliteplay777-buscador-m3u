@@ -105,3 +105,8 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 @keyframes trotar{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
 .pct{color:var(--gold);font-weight:800}
 .st .mb{color:var(--muted)}
+.burro{display:flex;align-items:flex-end;gap:0;animation:trotar .45s ease-in-out infinite alternate}
+.burro-emoji{display:inline-block;transform:scaleX(-1);font-size:1.7rem;line-height:1;margin-left:-4px}
+.carroca{width:52px;height:36px;flex:0 0 auto}
+@keyframes trotar{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.trilha{height:52px}

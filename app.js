@@ -194,8 +194,16 @@ if (typeof document !== 'undefined') {
     for (const [i, lista] of linhas.entries()) {
       const nome = lista.nome || 'Lista ' + (i + 1);
       const st = status(
-        '🫏 Carregando <strong>' + escapar(nome) + '</strong>… <span class="pct">0%</span>' +
-        '<div class="trilha"><div class="burro">🫏<span class="carroca">🛒</span></div><div class="barra"></div></div>' +
+        'Carregando <strong>' + escapar(nome) + '</strong>… <span class="pct">0%</span>' +
+        '<div class="trilha"><div class="burro">' +
+        '<svg class="carroca" viewBox="0 0 64 44" aria-hidden="true">' +
+        '<rect x="4" y="8" width="38" height="18" rx="3" fill="#8a5a2b"/>' +
+        '<rect x="4" y="8" width="38" height="6" rx="3" fill="#a9713a"/>' +
+        '<line x1="42" y1="18" x2="60" y2="14" stroke="#8a5a2b" stroke-width="3"/>' +
+        '<circle cx="14" cy="34" r="8" fill="none" stroke="#d9b380" stroke-width="3"/>' +
+        '<circle cx="36" cy="34" r="8" fill="none" stroke="#d9b380" stroke-width="3"/>' +
+        '<circle cx="14" cy="34" r="2" fill="#d9b380"/><circle cx="36" cy="34" r="2" fill="#d9b380"/></svg>' +
+        '<span class="burro-emoji">🫏</span></div><div class="barra"></div></div>' +
         '<small class="mb"></small>');
       const mostrarProgresso = (pct, bytes) => {
         const p = Math.max(0, Math.min(100, Math.round(pct)));
