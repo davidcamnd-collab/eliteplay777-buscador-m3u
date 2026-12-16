@@ -222,9 +222,22 @@ if (typeof document !== 'undefined') {
         // também a versão https do link quando ele vem em http.
         const proxies = [...new Set([proxy,
           'https://eliteplay777-proxy.vercel.app',
+          'https://eliteplay777-proxy-us.vercel.app',
+          'https://eliteplay777-proxy-eu.vercel.app',
           'https://eliteplay777-proxy.eliteplay777.workers.dev'].filter(Boolean))];
         const urls = [lista.url];
         if (/^http:\/\//i.test(lista.url)) urls.push(lista.url.replace(/^http:/i, 'https:'));
+        if (/get\.php/i.test(lista.url)) {
+          // Alguns painéis só aceitam certas combinações de type/output/porta.
+          const semPorta = lista.url.replace(/:(80|8080|25461)(?=\/)/, '');
+          const variantes = [
+            lista.url.replace(/type=m3u_plus/i, 'type=m3u'),
+            lista.url.replace(/output=ts/i, 'output=mpegts'),
+            semPorta,
+            semPorta.replace(/type=m3u_plus/i, 'type=m3u'),
+          ];
+          variantes.forEach((v) => { if (v !== lista.url && !urls.includes(v)) urls.push(v); });
+        }
         let texto = null;
         let ultimoErro = null;
         for (const u of urls) {
@@ -342,6 +355,8 @@ if (typeof document !== 'undefined') {
   async function buscarViaProxies(url) {
     const proxies = [...new Set([$('proxy').value.trim().replace(/\/$/, ''),
       'https://eliteplay777-proxy.vercel.app',
+          'https://eliteplay777-proxy-us.vercel.app',
+          'https://eliteplay777-proxy-eu.vercel.app',
       'https://eliteplay777-proxy.eliteplay777.workers.dev'].filter(Boolean))];
     let ultimoErro = null;
     for (const p of proxies) {
