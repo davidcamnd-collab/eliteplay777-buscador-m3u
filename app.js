@@ -37,11 +37,13 @@ function parseM3U(texto) {
       const nome = virgula >= 0 ? linha.slice(virgula + 1).trim() : '';
       const grupo = /group-title="([^"]*)"/i.exec(attrs);
       const tvgName = /tvg-name="([^"]*)"/i.exec(attrs);
+      const logo = /tvg-logo="([^"]*)"/i.exec(linha);
       atual = {
         nome: nome || (tvgName ? tvgName[1].trim() : 'Sem nome'),
         pasta: grupo && grupo[1].trim() ? grupo[1].trim() : '(sem pasta)',
         url: '',
         tipo: 'Outro',
+        capa: logo && /^https?:\/\//i.test(logo[1].trim()) ? logo[1].trim() : '',
       };
     } else if (linha.startsWith('#')) {
       continue;
@@ -246,12 +248,12 @@ if (typeof document !== 'undefined') {
       for (const item of g.itens.slice(0, 50)) {
         const div = document.createElement('div');
         div.className = 'item';
-        div.innerHTML = '<span>' + escapar(item.nome) + '</span><span class="badge">' + item.tipo + '</span>';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = 'Copiar link';
-        btn.onclick = () => { navigator.clipboard.writeText(item.url); btn.textContent = 'Copiado ✓'; };
-        div.appendChild(btn);
+        const icone = item.tipo === 'Canal' ? '📺' : item.tipo === 'Série' ? '🍿' : '🎬';
+        div.innerHTML =
+          (item.capa
+            ? '<img class="capa" src="' + escapar(item.capa) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;capa capa-vazia&quot;>' + icone + '</span>\'">'
+            : '<span class="capa capa-vazia">' + icone + '</span>') +
+          '<span class="item-nome">✅ ' + escapar(item.nome) + '</span><span class="badge">' + item.tipo + '</span>';
         sec.appendChild(div);
       }
       if (g.itens.length > 50) {

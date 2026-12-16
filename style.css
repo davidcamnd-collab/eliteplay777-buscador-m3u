@@ -94,3 +94,7 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .login-grid{display:grid;gap:10px}
 .login-grid input,.login-grid select,.login-grid button{width:100%}
 #validade{margin-top:12px;display:grid;gap:8px}
+.item{justify-content:flex-start}
+.capa{width:52px;height:74px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:#0e0e12;border:1px solid var(--line)}
+.capa-vazia{display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(160deg,rgba(229,9,20,.35),#141418)}
+.item-nome{flex:1;line-height:1.35}
