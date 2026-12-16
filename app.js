@@ -135,10 +135,12 @@ if (typeof document !== 'undefined') {
     if (!dados.length) dados = [{ nome: 'Lista 1', url: '' }];
     dados.forEach((d) => $('listas').appendChild(linhaLista(d.nome, d.url)));
     atualizarExcluir();
+    const proxyPadrao = 'https://eliteplay777-proxy.vercel.app';
     try {
-      $('proxy').value = localStorage.getItem('buscador-m3u-proxy') ||
-        'https://eliteplay777-proxy.eliteplay777.workers.dev';
-    } catch (e) { $('proxy').value = 'https://eliteplay777-proxy.eliteplay777.workers.dev'; }
+      const salvo = localStorage.getItem('buscador-m3u-proxy');
+      // Painéis barram o proxy Cloudflare (403/503): troca o antigo pelo da Vercel.
+      $('proxy').value = (!salvo || salvo.includes('workers.dev')) ? proxyPadrao : salvo;
+    } catch (e) { $('proxy').value = proxyPadrao; }
   }
 
   function status(html, classe) {
