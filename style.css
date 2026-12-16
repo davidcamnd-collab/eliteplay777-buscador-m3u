@@ -110,3 +110,6 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .carroca{width:52px;height:36px;flex:0 0 auto}
 @keyframes trotar{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .trilha{height:52px}
+.burro-emoji{font-size:2.7rem}
+.carroca{width:66px;height:46px}
+.trilha{height:70px}
