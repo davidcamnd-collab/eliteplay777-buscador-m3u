@@ -107,12 +107,21 @@ if (typeof document !== 'undefined') {
     div.innerHTML =
       '<input class="nome" placeholder="Nome da lista (ex.: Lista 1)">' +
       '<input class="url" type="url" placeholder="Link M3U (http://.../get.php?...&type=m3u_plus)" autocomplete="off">' +
+      '<button type="button" class="baixar" title="Baixar o arquivo .m3u desta lista">⬇️ Baixar arquivo</button>' +
       '<label class="file-btn"><button type="button" title="Enviar arquivo .m3u">📁</button>' +
       '<input type="file" accept=".m3u,.m3u8,.txt" hidden></label>' +
       '<button type="button" class="remover" title="Excluir este espaço">🗑 Excluir</button>';
     div.querySelector('.nome').value = nome;
     div.querySelector('.url').value = url;
     div.querySelector('.remover').onclick = () => { div.remove(); atualizarExcluir(); salvar(); };
+    div.querySelector('.baixar').onclick = () => {
+      const url = div.querySelector('.url').value.trim();
+      if (!url) { alert('Cole primeiro o link da lista neste espaço.'); return; }
+      // O download sai do aparelho do usuário, então o painel aceita.
+      window.open(url, '_blank');
+      status('⬇️ Baixando o arquivo da lista <strong>' + escapar(div.querySelector('.nome').value.trim() || 'Lista') +
+        '</strong>… Quando terminar, toque no botão 📁 deste espaço e escolha o arquivo baixado (geralmente em Downloads).');
+    };
     const file = div.querySelector('input[type=file]');
     div.querySelector('.file-btn button').onclick = () => file.click();
     file.onchange = async () => {

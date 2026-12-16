@@ -140,3 +140,5 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .trilha{height:112px}
 .corpo{transform-origin:44px 100px}
 .vassoura-svg{transform-origin:62px 52px}
+.lista-row{grid-template-columns:1fr 2fr auto auto auto}
+@media(max-width:640px){.lista-row{grid-template-columns:1fr auto auto auto}.lista-row .url{grid-column:1/-1}}
