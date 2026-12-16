@@ -297,7 +297,9 @@ if (typeof document !== 'undefined') {
     salvar();
   };
   $('carregar').onclick = carregar;
-  $('busca').addEventListener('input', pesquisar);
+  // Busca só ao tocar no botão (ou Enter), não enquanto digita.
+  $('pesquisar').onclick = pesquisar;
+  $('busca').addEventListener('keydown', (e) => { if (e.key === 'Enter') pesquisar(); });
   $('filtroTipo').addEventListener('change', pesquisar);
   $('proxy').addEventListener('change', salvar);
   restaurar();
