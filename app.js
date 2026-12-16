@@ -108,8 +108,7 @@ if (typeof document !== 'undefined') {
       '<input class="nome" placeholder="Nome da lista (ex.: Lista 1)">' +
       '<input class="url" type="url" placeholder="Link M3U (http://.../get.php?...&type=m3u_plus)" autocomplete="off">' +
       '<button type="button" class="baixar" title="Baixar o arquivo .m3u desta lista">⬇️ Baixar arquivo</button>' +
-      '<label class="file-btn"><button type="button" title="Enviar arquivo .m3u">📁</button>' +
-      '<input type="file" hidden></label>' +
+      '<button type="button" class="file-btn" title="Enviar arquivo .m3u">📁</button>' +
       '<button type="button" class="remover" title="Excluir este espaço">🗑 Excluir</button>';
     div.querySelector('.nome').value = nome;
     div.querySelector('.url').value = url;
@@ -122,13 +121,19 @@ if (typeof document !== 'undefined') {
       status('⬇️ Baixando o arquivo da lista <strong>' + escapar(div.querySelector('.nome').value.trim() || 'Lista') +
         '</strong>… Quando terminar, toque no botão 📁 deste espaço e escolha o arquivo baixado (geralmente em Downloads).');
     };
-    const file = div.querySelector('input[type=file]');
-    div.querySelector('.file-btn button').onclick = () => file.click();
-    file.onchange = async () => {
-      if (!file.files[0]) return;
-      const texto = await file.files[0].text();
-      const nomeLista = div.querySelector('.nome').value.trim() || file.files[0].name;
-      registrar(nomeLista, texto, 'arquivo');
+    div.querySelector('.file-btn').onclick = () => {
+      const file = document.createElement('input');
+      file.type = 'file';
+      file.accept = '*/*';
+      file.onchange = async () => {
+        if (!file.files[0]) return;
+        const texto = await file.files[0].text();
+        const nomeLista = div.querySelector('.nome').value.trim() || file.files[0].name;
+        registrar(nomeLista, texto, 'arquivo');
+      };
+      document.body.appendChild(file);
+      file.click();
+      setTimeout(() => file.remove(), 60000);
     };
     div.querySelectorAll('input').forEach((i) => i.addEventListener('change', salvar));
     return div;
