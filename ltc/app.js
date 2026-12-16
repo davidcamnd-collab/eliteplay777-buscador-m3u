@@ -353,6 +353,7 @@ if (typeof document !== 'undefined') {
   const SERVIDORES = [
     // { nome: 'Servidor 1', dns: 'http://exemplo.com' },
   ];
+  if ($('servidor')) {
   const selServidor = $('servidor');
   SERVIDORES.forEach((s) => {
     const op = document.createElement('option');
@@ -436,6 +437,7 @@ if (typeof document !== 'undefined') {
         '. Confira servidor, usuário e senha.';
     }
   };
+  }
 
   $('exemplo').onclick = () => {
     $('status').innerHTML = '';
