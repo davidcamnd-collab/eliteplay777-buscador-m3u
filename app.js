@@ -184,15 +184,37 @@ if (typeof document !== 'undefined') {
       const nome = lista.nome || 'Lista ' + (i + 1);
       const st = status('⏳ Carregando <strong>' + escapar(nome) + '</strong>…');
       try {
-        const destino = proxy ? proxy + '/?url=' + encodeURIComponent(lista.url) : lista.url;
-        const resp = await fetch(destino);
-        if (!resp.ok) {
-          throw new Error(resp.status === 503 || resp.status === 403
-            ? 'o servidor da lista recusou o pedido (erro ' + resp.status + ') — pode ser bloqueio do painel, lista vencida ou servidor fora do ar'
-            : 'servidor respondeu ' + resp.status);
+        // Alguns painéis barram um proxy e aceitam outro: tenta os dois, e
+        // também a versão https do link quando ele vem em http.
+        const proxies = [...new Set([proxy,
+          'https://eliteplay777-proxy.vercel.app',
+          'https://eliteplay777-proxy.eliteplay777.workers.dev'].filter(Boolean))];
+        const urls = [lista.url];
+        if (/^http:\/\//i.test(lista.url)) urls.push(lista.url.replace(/^http:/i, 'https:'));
+        let texto = null;
+        let ultimoErro = null;
+        for (const u of urls) {
+          for (const p of proxies) {
+            try {
+              const resp = await fetch(p + '/?url=' + encodeURIComponent(u));
+              if (!resp.ok) {
+                ultimoErro = new Error(resp.status === 503 || resp.status === 403
+                  ? 'o servidor da lista recusou o pedido (erro ' + resp.status + ') — pode ser bloqueio do painel, lista vencida ou servidor fora do ar'
+                  : 'servidor respondeu ' + resp.status);
+                continue;
+              }
+              const t = await resp.text();
+              if (!t.includes('#EXTINF')) {
+                ultimoErro = new Error('a resposta não parece uma lista M3U (login/senha ou link errado?)');
+                continue;
+              }
+              texto = t;
+              break;
+            } catch (e) { ultimoErro = e; }
+          }
+          if (texto) break;
         }
-        const texto = await resp.text();
-        if (!texto.includes('#EXTINF')) throw new Error('a resposta não parece uma lista M3U (login/senha ou link errado?)');
+        if (!texto) throw ultimoErro || new Error('falha de rede');
         st.remove();
         registrar(nome, texto, 'link');
       } catch (e) {
