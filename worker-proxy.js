@@ -27,10 +27,22 @@ export default {
       return new Response('Informe ?url=LINK_DA_LISTA', { status: 400, headers: cors });
     }
     try {
-      const resp = await fetch(destino, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (BuscadorM3U)' },
-        redirect: 'follow',
-      });
+      // Alguns painéis recusam (403/503) certos User-Agents; tenta como
+      // player IPTV primeiro e cai para navegador se precisar.
+      const agentes = [
+        'VLC/3.0.20 LibVLC/3.0.20',
+        'IPTVSmartersPro',
+        'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+      ];
+      let resp = null;
+      for (const ua of agentes) {
+        resp = await fetch(destino, {
+          headers: { 'User-Agent': ua, Accept: '*/*' },
+          redirect: 'follow',
+        });
+        if (resp.ok) break;
+        if (resp.status !== 403 && resp.status !== 503) break;
+      }
       const texto = await resp.text();
       return new Response(texto, {
         status: resp.status,

@@ -184,7 +184,11 @@ if (typeof document !== 'undefined') {
       try {
         const destino = proxy ? proxy + '/?url=' + encodeURIComponent(lista.url) : lista.url;
         const resp = await fetch(destino);
-        if (!resp.ok) throw new Error('servidor respondeu ' + resp.status);
+        if (!resp.ok) {
+          throw new Error(resp.status === 503 || resp.status === 403
+            ? 'o servidor da lista recusou o pedido (erro ' + resp.status + ') — pode ser bloqueio do painel, lista vencida ou servidor fora do ar'
+            : 'servidor respondeu ' + resp.status);
+        }
         const texto = await resp.text();
         if (!texto.includes('#EXTINF')) throw new Error('a resposta não parece uma lista M3U (login/senha ou link errado?)');
         st.remove();
@@ -192,7 +196,7 @@ if (typeof document !== 'undefined') {
       } catch (e) {
         st.className = 'st err';
         st.innerHTML = '❌ <strong>' + escapar(nome) + '</strong>: não carregou (' + escapar(e.message) + '). ' +
-          'Se o link é <code>http://</code> ou o servidor não libera CORS, o navegador bloqueia em site https — use o proxy próprio ou envie o arquivo 📁.';
+          'Confira se essa lista abre no aplicativo e tente outra lista; se o painel bloquear o proxy, baixe o arquivo .m3u e envie pelo botão 📁.';
       }
     }
     pesquisar();
