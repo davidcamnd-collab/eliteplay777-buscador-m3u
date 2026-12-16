@@ -109,7 +109,7 @@ if (typeof document !== 'undefined') {
       '<input class="url" type="url" placeholder="Link M3U (http://.../get.php?...&type=m3u_plus)" autocomplete="off">' +
       '<button type="button" class="baixar" title="Baixar o arquivo .m3u desta lista">⬇️ Baixar arquivo</button>' +
       '<label class="file-btn"><button type="button" title="Enviar arquivo .m3u">📁</button>' +
-      '<input type="file" accept=".m3u,.m3u8,.txt" hidden></label>' +
+      '<input type="file" hidden></label>' +
       '<button type="button" class="remover" title="Excluir este espaço">🗑 Excluir</button>';
     div.querySelector('.nome').value = nome;
     div.querySelector('.url').value = url;
