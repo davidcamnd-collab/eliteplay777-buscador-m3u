@@ -195,7 +195,7 @@ if (typeof document !== 'undefined') {
       const nome = lista.nome || 'Lista ' + (i + 1);
       const st = status(
         'Carregando <strong>' + escapar(nome) + '</strong>… <span class="pct">0%</span>' +
-        '<div class="trilha"><div class="limpo"></div><div class="varredora"><span class="mulher">👩</span><span class="vassoura">🧹</span></div></div>' +
+        '<div class="trilha"><div class="limpo"></div><div class="varredora"><svg class="mulher-svg" viewBox="0 0 90 96" aria-hidden="true"><g class="corpo"><circle cx="34" cy="14" r="10" fill="#f2c79b"/><path d="M24 14a10 10 0 0 1 20 0l2 14h-6l-1-9H29l-1 9h-6z" fill="#4a2c17"/><path d="M28 26h13l5 34H23z" fill="#e50914"/><rect x="28" y="58" width="6" height="24" rx="3" fill="#f2c79b"/><rect x="37" y="58" width="6" height="24" rx="3" fill="#e8b98a"/><ellipse cx="29" cy="85" rx="6" ry="3" fill="#222"/><ellipse cx="41" cy="85" rx="6" ry="3" fill="#222"/><path d="M38 32 L56 48" stroke="#f2c79b" stroke-width="6" stroke-linecap="round"/><path d="M34 36 L52 54" stroke="#e8b98a" stroke-width="6" stroke-linecap="round"/></g><g class="vassoura-svg"><line x1="50" y1="40" x2="72" y2="78" stroke="#a9713a" stroke-width="4" stroke-linecap="round"/><path d="M72 74 L86 92 L62 92 Z" fill="#d9b380"/><path d="M66 92 L72 78 M74 92 L74 79 M82 92 L77 80" stroke="#b98d4f" stroke-width="2"/></g></svg></div></div>' +
         '<small class="mb"></small>');
       let ultimoBytes = 0;
       let ultimoTempo = performance.now();
@@ -211,8 +211,8 @@ if (typeof document !== 'undefined') {
         if (dt > 0.15 && bytes > ultimoBytes) {
           const mbps = ((bytes - ultimoBytes) / 1048576) / dt;
           const duracao = Math.max(0.12, Math.min(1.1, 1.6 / (mbps + 0.4)));
-          st.querySelector('.vassoura').style.animationDuration = duracao + 's';
-          st.querySelector('.mulher').style.animationDuration = duracao + 's';
+          st.querySelector('.vassoura-svg').style.animationDuration = duracao + 's';
+          st.querySelector('.corpo').style.animationDuration = duracao + 's';
           ultimoBytes = bytes;
           ultimoTempo = agora;
         }

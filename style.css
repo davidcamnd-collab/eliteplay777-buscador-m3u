@@ -131,3 +131,8 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .vassoura{font-size:2rem;line-height:1;display:inline-block;margin-left:-14px;animation:varrer .5s ease-in-out infinite alternate;transform-origin:top center}
 @keyframes varrer{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
 @keyframes balancar{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.mulher-svg{width:74px;height:80px;overflow:visible}
+.corpo{animation:balancar .5s ease-in-out infinite alternate;transform-origin:34px 84px}
+.vassoura-svg{animation:varrer .5s ease-in-out infinite alternate;transform-origin:54px 48px}
+.trilha{height:96px}
+.varredora{bottom:2px}
