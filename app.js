@@ -268,6 +268,93 @@ if (typeof document !== 'undefined') {
     }
   }
 
+  // ---- Área do cliente: servidores cadastrados (nome + DNS) ----
+  // Para cadastrar um servidor novo, adicione uma linha aqui.
+  const SERVIDORES = [
+    // { nome: 'Servidor 1', dns: 'http://exemplo.com' },
+  ];
+  const selServidor = $('servidor');
+  SERVIDORES.forEach((s) => {
+    const op = document.createElement('option');
+    op.value = s.dns; op.textContent = s.nome;
+    selServidor.appendChild(op);
+  });
+  const opOutro = document.createElement('option');
+  opOutro.value = ''; opOutro.textContent = SERVIDORES.length ? 'Outro servidor (digitar DNS)' : 'Digitar o DNS do servidor';
+  selServidor.appendChild(opOutro);
+  const atualizarDnsManual = () => { $('dnsManual').style.display = selServidor.value ? 'none' : ''; };
+  selServidor.addEventListener('change', atualizarDnsManual);
+  atualizarDnsManual();
+
+  async function buscarViaProxies(url) {
+    const proxies = [...new Set([$('proxy').value.trim().replace(/\/$/, ''),
+      'https://eliteplay777-proxy.vercel.app',
+      'https://eliteplay777-proxy.eliteplay777.workers.dev'].filter(Boolean))];
+    let ultimoErro = null;
+    for (const p of proxies) {
+      try {
+        const resp = await fetch(p + '/?url=' + encodeURIComponent(url));
+        if (!resp.ok) { ultimoErro = new Error('servidor respondeu ' + resp.status); continue; }
+        return await resp.text();
+      } catch (e) { ultimoErro = e; }
+    }
+    throw ultimoErro || new Error('falha de rede');
+  }
+
+  $('entrar').onclick = async () => {
+    const dnsBruto = (selServidor.value || $('dnsManual').value).trim().replace(/\/+$/, '');
+    const usuario = $('usuario').value.trim();
+    const senha = $('senha').value;
+    const caixa = $('validade');
+    caixa.innerHTML = '';
+    const aviso = (html, classe) => {
+      const div = document.createElement('div');
+      div.className = 'st ' + (classe || '');
+      div.innerHTML = html;
+      caixa.appendChild(div);
+      return div;
+    };
+    if (!dnsBruto || !usuario || !senha) { aviso('Preencha servidor, usuário e senha.', 'err'); return; }
+    const dns = /^https?:\/\//i.test(dnsBruto) ? dnsBruto : 'http://' + dnsBruto;
+    const nomeServidor = selServidor.value
+      ? selServidor.options[selServidor.selectedIndex].textContent
+      : dns.replace(/^https?:\/\//i, '');
+    const carregando = aviso('⏳ Entrando no servidor <strong>' + escapar(nomeServidor) + '</strong>…');
+    try {
+      const api = dns + '/player_api.php?username=' + encodeURIComponent(usuario) +
+        '&password=' + encodeURIComponent(senha);
+      const dados = JSON.parse(await buscarViaProxies(api));
+      const info = dados.user_info || {};
+      if (!info.auth) throw new Error('usuário ou senha incorretos');
+      carregando.remove();
+      let validade = 'sem data de vencimento';
+      if (info.exp_date) {
+        const venc = new Date(Number(info.exp_date) * 1000);
+        const dias = Math.ceil((venc - Date.now()) / 86400000);
+        validade = venc.toLocaleDateString('pt-BR') + ' às ' +
+          venc.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) +
+          (dias >= 0 ? ' (' + dias + ' dia(s) restante(s))' : ' (VENCIDA há ' + Math.abs(dias) + ' dia(s))');
+      }
+      aviso('✅ <strong>' + escapar(usuario) + '</strong> · Status: <strong>' + escapar(info.status || '-') +
+        '</strong><br>📅 Validade: <strong>' + validade + '</strong>' +
+        (info.max_connections ? '<br>🔌 Conexões: ' + escapar(info.active_cons || '0') + ' de ' + escapar(info.max_connections) + ' em uso' : ''),
+        info.status === 'Active' ? 'ok' : 'err');
+      // Monta o link M3U do cliente e carrega para pesquisar.
+      const m3u = dns + '/get.php?username=' + encodeURIComponent(usuario) +
+        '&password=' + encodeURIComponent(senha) + '&type=m3u_plus&output=ts';
+      const primeira = document.querySelector('.lista-row');
+      if (primeira) {
+        primeira.querySelector('.nome').value = nomeServidor;
+        primeira.querySelector('.url').value = m3u;
+      }
+      carregar();
+    } catch (e) {
+      carregando.className = 'st err';
+      carregando.innerHTML = '❌ Não foi possível entrar: ' + escapar(e.message) +
+        '. Confira servidor, usuário e senha.';
+    }
+  };
+
   $('exemplo').onclick = () => {
     $('status').innerHTML = '';
     carregadas = [];

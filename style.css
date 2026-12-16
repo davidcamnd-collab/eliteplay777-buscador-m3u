@@ -91,3 +91,6 @@ header{padding-top:44px}
 h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .card{border-top:3px solid var(--red);background:linear-gradient(180deg,rgba(229,9,20,.06),transparent 130px),linear-gradient(180deg,var(--card2),var(--card))}
 .card h2{text-transform:uppercase;letter-spacing:.6px}
+.login-grid{display:grid;gap:10px}
+.login-grid input,.login-grid select,.login-grid button{width:100%}
+#validade{margin-top:12px;display:grid;gap:8px}
