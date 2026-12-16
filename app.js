@@ -193,7 +193,17 @@ if (typeof document !== 'undefined') {
 
     for (const [i, lista] of linhas.entries()) {
       const nome = lista.nome || 'Lista ' + (i + 1);
-      const st = status('⏳ Carregando <strong>' + escapar(nome) + '</strong>…');
+      const st = status(
+        '🫏 Carregando <strong>' + escapar(nome) + '</strong>… <span class="pct">0%</span>' +
+        '<div class="trilha"><div class="burro">🫏<span class="carroca">🛒</span></div><div class="barra"></div></div>' +
+        '<small class="mb"></small>');
+      const mostrarProgresso = (pct, bytes) => {
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        st.querySelector('.pct').textContent = p + '%';
+        st.querySelector('.barra').style.width = p + '%';
+        st.querySelector('.burro').style.left = 'calc(' + p + '% - ' + (p * 0.52) + 'px)';
+        st.querySelector('.mb').textContent = bytes ? (bytes / 1048576).toFixed(1) + ' MB baixados' : '';
+      };
       try {
         // Alguns painéis barram um proxy e aceitam outro: tenta os dois, e
         // também a versão https do link quando ele vem em http.
@@ -214,7 +224,26 @@ if (typeof document !== 'undefined') {
                   : 'servidor respondeu ' + resp.status);
                 continue;
               }
-              const t = await resp.text();
+              // Lê em pedaços para mostrar o progresso (burrinho + %).
+              let t = '';
+              if (resp.body && resp.body.getReader) {
+                const total = Number(resp.headers.get('content-length')) || 0;
+                const leitor = resp.body.getReader();
+                const decodificador = new TextDecoder();
+                let baixado = 0;
+                for (;;) {
+                  const { done, value } = await leitor.read();
+                  if (done) break;
+                  baixado += value.length;
+                  t += decodificador.decode(value, { stream: true });
+                  // Sem tamanho total, estima pela média de uma lista grande.
+                  mostrarProgresso(total ? (baixado / total) * 100 : Math.min(97, (baixado / 60000000) * 100), baixado);
+                }
+                t += decodificador.decode();
+              } else {
+                t = await resp.text();
+              }
+              mostrarProgresso(100, t.length);
               if (!t.includes('#EXTINF')) {
                 ultimoErro = new Error('a resposta não parece uma lista M3U (login/senha ou link errado?)');
                 continue;

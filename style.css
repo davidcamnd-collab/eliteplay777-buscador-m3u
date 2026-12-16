@@ -98,3 +98,10 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .capa{width:52px;height:74px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:#0e0e12;border:1px solid var(--line)}
 .capa-vazia{display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(160deg,rgba(229,9,20,.35),#141418)}
 .item-nome{flex:1;line-height:1.35}
+.trilha{position:relative;height:44px;margin-top:8px;border-bottom:3px dashed #3a3a46;overflow:hidden}
+.barra{position:absolute;left:0;bottom:-3px;height:3px;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s}
+.burro{position:absolute;bottom:4px;left:0;font-size:1.55rem;line-height:1;transition:left .25s;animation:trotar .45s ease-in-out infinite alternate;white-space:nowrap}
+.carroca{font-size:1.35rem;margin-left:-6px}
+@keyframes trotar{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+.pct{color:var(--gold);font-weight:800}
+.st .mb{color:var(--muted)}
