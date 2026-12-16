@@ -195,22 +195,27 @@ if (typeof document !== 'undefined') {
       const nome = lista.nome || 'Lista ' + (i + 1);
       const st = status(
         'Carregando <strong>' + escapar(nome) + '</strong>… <span class="pct">0%</span>' +
-        '<div class="trilha"><div class="burro">' +
-        '<svg class="carroca" viewBox="0 0 64 44" aria-hidden="true">' +
-        '<rect x="4" y="8" width="38" height="18" rx="3" fill="#8a5a2b"/>' +
-        '<rect x="4" y="8" width="38" height="6" rx="3" fill="#a9713a"/>' +
-        '<line x1="42" y1="18" x2="60" y2="14" stroke="#8a5a2b" stroke-width="3"/>' +
-        '<circle cx="14" cy="34" r="8" fill="none" stroke="#d9b380" stroke-width="3"/>' +
-        '<circle cx="36" cy="34" r="8" fill="none" stroke="#d9b380" stroke-width="3"/>' +
-        '<circle cx="14" cy="34" r="2" fill="#d9b380"/><circle cx="36" cy="34" r="2" fill="#d9b380"/></svg>' +
-        '<span class="burro-emoji">🫏</span></div><div class="barra"></div></div>' +
+        '<div class="trilha"><div class="limpo"></div><div class="varredora"><span class="mulher">👩</span><span class="vassoura">🧹</span></div></div>' +
         '<small class="mb"></small>');
+      let ultimoBytes = 0;
+      let ultimoTempo = performance.now();
       const mostrarProgresso = (pct, bytes) => {
         const p = Math.max(0, Math.min(100, Math.round(pct)));
         st.querySelector('.pct').textContent = p + '%';
-        st.querySelector('.barra').style.width = p + '%';
-        st.querySelector('.burro').style.left = 'calc(' + p + '% - ' + (p * 0.52) + 'px)';
+        st.querySelector('.limpo').style.width = p + '%';
+        st.querySelector('.varredora').style.left = 'calc(' + p + '% - ' + (p * 0.62) + 'px)';
         st.querySelector('.mb').textContent = bytes ? (bytes / 1048576).toFixed(1) + ' MB baixados' : '';
+        // Quanto mais rápido baixa, mais rápido ela varre.
+        const agora = performance.now();
+        const dt = (agora - ultimoTempo) / 1000;
+        if (dt > 0.15 && bytes > ultimoBytes) {
+          const mbps = ((bytes - ultimoBytes) / 1048576) / dt;
+          const duracao = Math.max(0.12, Math.min(1.1, 1.6 / (mbps + 0.4)));
+          st.querySelector('.vassoura').style.animationDuration = duracao + 's';
+          st.querySelector('.mulher').style.animationDuration = duracao + 's';
+          ultimoBytes = bytes;
+          ultimoTempo = agora;
+        }
       };
       try {
         // Alguns painéis barram um proxy e aceitam outro: tenta os dois, e
