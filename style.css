@@ -79,3 +79,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--text)}
 details input{width:100%;margin-top:10px}
 code{background:#0e0e12;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--gold)}
 footer{color:var(--muted);font-size:.85rem;text-align:center;padding-bottom:34px}
+
+/* Hero premium */
+body{background:
+  linear-gradient(180deg, rgba(229,9,20,.22), transparent 340px),
+  radial-gradient(820px 420px at 50% -80px, rgba(229,9,20,.5), transparent 65%),
+  repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 90px),
+  var(--bg)}
+header{padding-top:44px}
+.marca{font-size:1.15rem;letter-spacing:7px;text-shadow:0 0 22px rgba(229,9,20,.65)}
+h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
+.card{border-top:3px solid var(--red);background:linear-gradient(180deg,rgba(229,9,20,.06),transparent 130px),linear-gradient(180deg,var(--card2),var(--card))}
+.card h2{text-transform:uppercase;letter-spacing:.6px}

@@ -133,7 +133,7 @@ if (typeof document !== 'undefined') {
     let dados = [];
     try { dados = JSON.parse(localStorage.getItem('buscador-m3u-listas') || '[]'); } catch (e) { /* ignora */ }
     if (!dados.length) dados = [{ nome: 'Lista 1', url: '' }];
-    dados.forEach((d) => $('listas').appendChild(linhaLista(d.nome, d.url)));
+    dados.forEach((d, i) => $('listas').appendChild(linhaLista(d.url ? d.nome : 'Lista ' + (i + 1), d.url)));
     atualizarExcluir();
     const proxyPadrao = 'https://eliteplay777-proxy.vercel.app';
     try {
