@@ -136,3 +136,7 @@ h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
 .vassoura-svg{animation:varrer .5s ease-in-out infinite alternate;transform-origin:54px 48px}
 .trilha{height:96px}
 .varredora{bottom:2px}
+.mulher-svg{width:104px;height:96px}
+.trilha{height:112px}
+.corpo{transform-origin:44px 100px}
+.vassoura-svg{transform-origin:62px 52px}
