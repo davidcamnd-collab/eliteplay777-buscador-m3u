@@ -1,0 +1,151 @@
+:root{
+  --bg:#0a0a0c;--card:#141418;--card2:#1b1b21;--text:#f5f5f7;--muted:#a3a3ad;
+  --red:#e50914;--red2:#b00610;--gold:#f5c518;--line:#26262e;--ok:#2e9e5b;--err:#e5484d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(229,9,20,.28), transparent 65%),
+    radial-gradient(700px 380px at 90% 0, rgba(245,197,24,.07), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+header,main,footer{max-width:920px;margin:0 auto;padding:16px}
+header{padding-top:34px;padding-bottom:2px;text-align:center}
+.marca{margin:0 0 8px;font-weight:900;letter-spacing:4px;font-size:.95rem;color:var(--red)}
+.marca span{color:var(--gold)}
+h1{
+  margin:0;font-size:clamp(2rem,7vw,3.1rem);font-weight:900;letter-spacing:.5px;line-height:1.05;
+  background:linear-gradient(180deg,#fff 30%,#c9c9d1);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 18px 44px rgba(229,9,20,.25);
+}
+h1::after{
+  content:"";display:block;width:86px;height:4px;margin:14px auto 0;border-radius:99px;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+}
+.aviso{color:var(--muted);font-size:.98rem;max-width:620px;margin:14px auto 0;line-height:1.45}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.45}
+.card{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0;
+  box-shadow:0 18px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.card h2{margin:0 0 14px;font-size:1.18rem;font-weight:800;letter-spacing:.2px}
+.lista-row{display:grid;grid-template-columns:1fr 2fr auto auto;gap:8px;margin-bottom:10px}
+@media(max-width:640px){.lista-row{grid-template-columns:1fr auto auto}.lista-row .nome{grid-column:1/-1}}
+input,select,button{
+  font:inherit;border-radius:12px;border:1px solid var(--line);
+  background:#0e0e12;color:var(--text);padding:12px 14px;outline:none;
+  transition:border-color .15s, box-shadow .15s, transform .1s, background .15s;
+}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,9,20,.25)}
+input::placeholder{color:#6d6d78}
+button{cursor:pointer;background:#22222a;font-weight:600}
+button:hover{background:#2a2a34}
+button:active{transform:scale(.98)}
+button.primary{
+  background:linear-gradient(180deg,#f6121d,var(--red2));color:#fff;border-color:transparent;
+  font-weight:800;letter-spacing:.3px;padding:12px 22px;
+  box-shadow:0 10px 26px rgba(229,9,20,.38);
+}
+button.primary:hover{background:linear-gradient(180deg,#ff1a25,#c00711)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.search input{flex:1;min-width:190px;font-size:1.05rem}
+#status{margin-top:14px;display:grid;gap:8px}
+.st{background:#101014;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;line-height:1.45}
+.st.ok{border-left:4px solid var(--ok)}
+.st.err{border-left:4px solid var(--err)}
+.grupo{margin:22px 0}
+.grupo h3{margin:0 0 3px;color:#fff;font-size:1.12rem;font-weight:800}
+.grupo .pasta{color:var(--muted);margin:0 0 10px;font-size:.92rem}
+.grupo .pasta strong{color:var(--gold)}
+.item{
+  display:flex;justify-content:space-between;gap:10px;align-items:center;
+  background:linear-gradient(180deg,#1a1a20,#131318);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+}
+.item:hover{border-color:#3a3a46}
+.badge{
+  font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  border:1px solid rgba(229,9,20,.65);color:#ff5a61;background:rgba(229,9,20,.1);
+  border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+details{margin-top:16px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;color:var(--text)}
+details input{width:100%;margin-top:10px}
+code{background:#0e0e12;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--gold)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding-bottom:34px}
+
+/* Hero premium */
+body{background:
+  linear-gradient(180deg, rgba(229,9,20,.22), transparent 340px),
+  radial-gradient(820px 420px at 50% -80px, rgba(229,9,20,.5), transparent 65%),
+  repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 90px),
+  var(--bg)}
+header{padding-top:44px}
+.marca{font-size:1.15rem;letter-spacing:7px;text-shadow:0 0 22px rgba(229,9,20,.65)}
+h1{font-size:clamp(2.5rem,9vw,3.8rem);text-transform:uppercase}
+.card{border-top:3px solid var(--red);background:linear-gradient(180deg,rgba(229,9,20,.06),transparent 130px),linear-gradient(180deg,var(--card2),var(--card))}
+.card h2{text-transform:uppercase;letter-spacing:.6px}
+.login-grid{display:grid;gap:10px}
+.login-grid input,.login-grid select,.login-grid button{width:100%}
+#validade{margin-top:12px;display:grid;gap:8px}
+.item{justify-content:flex-start}
+.capa{width:52px;height:74px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:#0e0e12;border:1px solid var(--line)}
+.capa-vazia{display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(160deg,rgba(229,9,20,.35),#141418)}
+.item-nome{flex:1;line-height:1.35}
+.trilha{position:relative;height:44px;margin-top:8px;border-bottom:3px dashed #3a3a46;overflow:hidden}
+.barra{position:absolute;left:0;bottom:-3px;height:3px;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s}
+.burro{position:absolute;bottom:4px;left:0;font-size:1.55rem;line-height:1;transition:left .25s;animation:trotar .45s ease-in-out infinite alternate;white-space:nowrap}
+.carroca{font-size:1.35rem;margin-left:-6px}
+@keyframes trotar{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+.pct{color:var(--gold);font-weight:800}
+.st .mb{color:var(--muted)}
+.burro{display:flex;align-items:flex-end;gap:0;animation:trotar .45s ease-in-out infinite alternate}
+.burro-emoji{display:inline-block;transform:scaleX(-1);font-size:1.7rem;line-height:1;margin-left:-4px}
+.carroca{width:52px;height:36px;flex:0 0 auto}
+@keyframes trotar{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.trilha{height:52px}
+.burro-emoji{font-size:2.7rem}
+.carroca{width:66px;height:46px}
+.trilha{height:70px}
+/* Chão sujo sendo varrido */
+.trilha{height:74px;border-bottom:none;border-radius:10px;overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 78%, rgba(120,85,40,.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 30% 88%, rgba(90,65,35,.9) 0 4px, transparent 5px),
+    radial-gradient(circle at 47% 74%, rgba(120,85,40,.85) 0 3px, transparent 4px),
+    radial-gradient(circle at 63% 90%, rgba(90,65,35,.9) 0 4px, transparent 5px),
+    radial-gradient(circle at 78% 76%, rgba(120,85,40,.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 86%, rgba(90,65,35,.9) 0 4px, transparent 5px),
+    linear-gradient(180deg,#241c12,#171208)}
+.limpo{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s;
+  background:linear-gradient(180deg,rgba(229,9,20,.14),rgba(245,197,24,.10)),linear-gradient(180deg,#1d1d24,#131318);
+  border-right:2px solid rgba(245,197,24,.55)}
+.varredora{position:absolute;bottom:6px;left:0;display:flex;align-items:flex-end;transition:left .25s;white-space:nowrap}
+.mulher{font-size:2.2rem;line-height:1;display:inline-block;animation:balancar .5s ease-in-out infinite alternate;transform-origin:bottom center}
+.vassoura{font-size:2rem;line-height:1;display:inline-block;margin-left:-14px;animation:varrer .5s ease-in-out infinite alternate;transform-origin:top center}
+@keyframes varrer{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
+@keyframes balancar{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.mulher-svg{width:74px;height:80px;overflow:visible}
+.corpo{animation:balancar .5s ease-in-out infinite alternate;transform-origin:34px 84px}
+.vassoura-svg{animation:varrer .5s ease-in-out infinite alternate;transform-origin:54px 48px}
+.trilha{height:96px}
+.varredora{bottom:2px}
+.mulher-svg{width:104px;height:96px}
+.trilha{height:112px}
+.corpo{transform-origin:44px 100px}
+.vassoura-svg{transform-origin:62px 52px}
+.lista-row{grid-template-columns:1fr 2fr auto auto auto}
+@media(max-width:640px){.lista-row{grid-template-columns:1fr auto auto auto}.lista-row .url{grid-column:1/-1}}
+
+/* Tema LTC: vermelho, dourado e azul da logo */
+body{background:radial-gradient(900px 420px at 50% -120px,rgba(229,9,20,.35),transparent 60%),radial-gradient(700px 380px at 85% -80px,rgba(30,110,200,.28),transparent 60%),#07080c}
+.logo-marca{width:min(430px,88vw);border-radius:16px;display:block;margin:0 auto 10px;box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 0 1px rgba(245,197,24,.35)}
+.card{border-top-color:#f5c518;background:linear-gradient(180deg,#14161e,#0e1016)}
+button.primary,.pesquisar{background:linear-gradient(180deg,#f3121f,#b00610)}
+h1{letter-spacing:.14em}
