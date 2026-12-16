@@ -119,21 +119,17 @@ if (typeof document !== 'undefined') {
   }
 
   function salvar() {
-    const dados = [...document.querySelectorAll('.lista-row')].map((r) => ({
-      nome: r.querySelector('.nome').value,
-      url: r.querySelector('.url').value,
-    }));
+    // A lista consultada NÃO é salva: ao atualizar a página, começa zerado.
     try {
-      localStorage.setItem('buscador-m3u-listas', JSON.stringify(dados));
+      localStorage.removeItem('buscador-m3u-listas');
       localStorage.setItem('buscador-m3u-proxy', $('proxy').value.trim());
     } catch (e) { /* navegador sem armazenamento: segue sem salvar */ }
   }
 
   function restaurar() {
-    let dados = [];
-    try { dados = JSON.parse(localStorage.getItem('buscador-m3u-listas') || '[]'); } catch (e) { /* ignora */ }
-    if (!dados.length) dados = [{ nome: 'Lista 1', url: '' }];
-    dados.forEach((d, i) => $('listas').appendChild(linhaLista(d.url ? d.nome : 'Lista ' + (i + 1), d.url)));
+    // Sempre começa zerado, com um único espaço vazio.
+    try { localStorage.removeItem('buscador-m3u-listas'); } catch (e) { /* ignora */ }
+    $('listas').appendChild(linhaLista('Lista 1', ''));
     atualizarExcluir();
     const proxyPadrao = 'https://eliteplay777-proxy.vercel.app';
     try {
